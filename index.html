@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Equity Volatility Calculator | Perigon Wealth Management</title>
+<link rel="icon" type="image/png" href="perigon-mark.png" />
+<style>
+  :root{
+    --navy:#171C30;        /* Accent Indigo (deep) */
+    --navy-2:#0d1322;
+    --indigo:#0E47A1;      /* Primary Indigo (brand) */
+    --indigo-2:#0a3a85;
+    --blue:#1977D1;        /* Ocean */
+    --bg:#F2F2F5;          /* Primary Gray */
+    --card:#ffffff;
+    --ink:#171C30;
+    --muted:#63636E;       /* Slate */
+    --line:#E7E7E9;        /* Cloud */
+    --loss:#B23A2E;
+    --gain:#1F7A4D;
+    --shadow:0 1px 3px rgba(23,28,48,.08),0 6px 24px rgba(23,28,48,.06);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;
+  }
+  .topbar{
+    background:#fff;border-bottom:1px solid var(--line);padding:13px 22px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .brand-logo{height:32px;width:auto;display:block}
+  .brand-sub{color:var(--muted);font-size:12px;margin-left:auto}
+  .wrap{max-width:880px;margin:0 auto;padding:26px 18px 60px}
+  h1{font-size:24px;margin:6px 0 4px;color:var(--navy)}
+  .lede{color:var(--muted);font-size:15px;margin:0 0 22px;max-width:640px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:var(--shadow)}
+  .card h2{font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0 0 16px;font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+  label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px}
+  .hint{font-weight:400;color:var(--muted);font-size:12px}
+  input,select{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:15px;
+    background:#fff;color:var(--ink);
+  }
+  input:focus,select:focus{outline:none;border-color:var(--indigo)}
+  .price-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+  .price-row .field{flex:1;min-width:160px}
+  button{cursor:pointer;border:none;border-radius:8px;font-size:14px;font-weight:600;padding:11px 16px}
+  .btn-fetch{background:var(--indigo);color:#fff}
+  .btn-fetch:hover{background:var(--indigo-2)}
+  .btn-fetch:disabled{opacity:.55;cursor:default}
+  .fetch-status{font-size:12px;color:var(--muted);margin-top:8px;min-height:16px}
+  .fetch-status.err{color:var(--loss)}
+  .hero-value{font-size:34px;font-weight:700;color:var(--navy);margin:2px 0 0}
+  .hero-label{font-size:13px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:700}
+  .bar-cell{position:relative;min-width:120px}
+  .bar{height:8px;border-radius:4px;background:var(--loss);opacity:.85}
+  td.loss{color:var(--loss);font-weight:600}
+  .scenario{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:4px}
+  .scen-box{border:1px solid var(--line);border-radius:10px;padding:14px}
+  .scen-box .t{font-size:12px;color:var(--muted);font-weight:600}
+  .scen-box .v{font-size:20px;font-weight:700;color:var(--navy);margin:6px 0 2px}
+  .scen-box .d{font-size:13px;font-weight:600}
+  .scen-box .d.loss{color:var(--loss)}
+  .scen-box .d.gain{color:var(--gain)}
+  details{border:1px solid var(--line);border-radius:10px;padding:0 16px;margin-top:6px}
+  summary{cursor:pointer;font-weight:600;padding:14px 0;color:var(--indigo)}
+  .tax-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+  .tax-out .box{background:#f7f9fc;border-radius:8px;padding:12px}
+  .tax-out .box .t{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+  .tax-out .box .v{font-size:18px;font-weight:700;color:var(--navy);margin-top:4px}
+  .cta{background:linear-gradient(120deg,var(--indigo),var(--navy));color:#fff;border-radius:12px;padding:22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .cta h3{margin:0 0 4px;font-size:18px}
+  .cta p{margin:0;color:#cdd9ee;font-size:14px;max-width:440px}
+  .btn-cta{background:#fff;color:var(--indigo);margin-left:auto;white-space:nowrap;padding:13px 22px;font-size:15px}
+  .btn-cta:hover{background:#eaf1fb}
+  .disclaimer{font-size:11.5px;color:#8a8a93;line-height:1.55;margin-top:22px}
+  .disclaimer strong{color:var(--muted)}
+  .muted-note{font-size:12px;color:var(--muted);margin-top:6px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <img class="brand-logo" src="perigon-logo.png" alt="Perigon Wealth Management" />
+    <div class="brand-sub">Equity Volatility Calculator</div>
+  </div>
+
+  <div class="wrap">
+    <h1>What is your concentrated position really worth?</h1>
+    <p class="lede">A short squeeze can move a stock far from its fundamentals. Enter your position below to model how a pullback from current levels would affect your wealth, and what a return toward normal trading ranges could look like.</p>
+
+    <!-- INPUTS -->
+    <div class="card">
+      <h2>Your position</h2>
+      <div class="grid" style="margin-bottom:16px">
+        <div>
+          <label for="ticker">Ticker symbol</label>
+          <input id="ticker" type="text" value="SPCE" autocomplete="off" />
+        </div>
+        <div>
+          <label for="shares">Shares owned</label>
+          <input id="shares" type="number" min="0" step="1" placeholder="e.g. 10,000" />
+        </div>
+        <div>
+          <label for="basis">Cost basis / share <span class="hint">(optional, for tax)</span></label>
+          <input id="basis" type="number" min="0" step="0.01" placeholder="e.g. 4.50" />
+        </div>
+      </div>
+
+      <div class="price-row">
+        <div class="field">
+          <label for="price">Current price / share <span class="hint">(editable)</span></label>
+          <input id="price" type="number" min="0" step="0.01" placeholder="enter or fetch" />
+        </div>
+        <button id="fetchBtn" class="btn-fetch" type="button">Fetch current price</button>
+      </div>
+      <div id="fetchStatus" class="fetch-status">Tip: prices fetched here are delayed up to ~20 minutes. Enter the exact live price you are watching for the most accurate result.</div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="results" class="hidden">
+      <div class="card">
+        <h2>Current position value</h2>
+        <div id="heroValue" class="hero-value">$0</div>
+        <div class="hero-label" id="heroLabel"></div>
+      </div>
+
+      <div class="card">
+        <h2>If the price pulls back from here</h2>
+        <table>
+          <thead>
+            <tr><th>Drop from current</th><th>Price / share</th><th>Position value</th><th>Wealth lost</th><th class="bar-cell"></th></tr>
+          </thead>
+          <tbody id="drawdownBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Return to earth</h2>
+        <p class="muted-note" style="margin-top:-6px;margin-bottom:14px">Short squeezes typically revert toward prior trading ranges. These reference points are pulled from the trailing 52 weeks; you can also test your own target.</p>
+        <div class="scenario" id="scenarioBox"></div>
+        <div style="margin-top:14px;max-width:240px">
+          <label for="target">Test a custom target price</label>
+          <input id="target" type="number" min="0" step="0.01" placeholder="e.g. 6.00" />
+        </div>
+        <div id="targetOut" class="muted-note"></div>
+      </div>
+
+      <!-- TAX -->
+      <div class="card">
+        <h2>Rough tax impact (optional)</h2>
+        <details id="taxWrap">
+          <summary>Estimate the tax on selling at the current price</summary>
+          <div style="padding-bottom:16px">
+            <p class="muted-note" style="margin-top:4px">This is a simplified, illustrative estimate only. It assumes you sell the full position at the current price. Add a cost basis above for it to calculate. Not tax advice.</p>
+            <div class="grid">
+              <div>
+                <label for="taxTerm">Holding period</label>
+                <select id="taxTerm">
+                  <option value="short">Short-term (held &lt; 1 yr, ordinary rates)</option>
+                  <option value="long">Long-term (held &gt; 1 yr, capital gains rates)</option>
+                </select>
+              </div>
+              <div>
+                <label for="fedRate" id="fedRateLabel">Est. federal marginal rate</label>
+                <select id="fedRate"></select>
+              </div>
+              <div>
+                <label for="stateRate">Est. state rate <span class="hint">(%)</span></label>
+                <input id="stateRate" type="number" min="0" step="0.1" value="0" />
+              </div>
+              <div>
+                <label for="niit">Net Investment Income Tax</label>
+                <select id="niit">
+                  <option value="0">Not applicable</option>
+                  <option value="3.8">Add 3.8% NIIT</option>
+                </select>
+              </div>
+            </div>
+            <div class="tax-out" id="taxOut"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- CTA -->
+      <div class="cta">
+        <div>
+          <h3>Have a plan before the market makes one for you.</h3>
+          <p>We help highly compensated professionals turn a volatile, single-stock windfall into diversified, tax-aware wealth. Book a confidential 30-minute strategy session.</p>
+        </div>
+        <a class="btn-cta" id="ctaBtn" href="#" target="_blank" rel="noopener">Book a strategy session</a>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      <strong>Important disclosures.</strong> This calculator is provided by Perigon Wealth Management, LLC for educational and illustrative purposes only. It does not constitute investment, tax, legal, or accounting advice, nor a recommendation to buy, hold, or sell any security. All figures are hypothetical, are based solely on inputs you provide, and do not reflect actual results, fees, commissions, or the specifics of your situation. Market prices shown may be delayed and are not guaranteed to be accurate. Hypothetical scenarios are not a prediction or guarantee of future performance; past performance does not guarantee future results. Tax estimates are simplified and ignore many factors that affect your actual liability (AMT, RSU/ISO/NSO treatment, vesting, state of residence, deductions, surtaxes, and more). Consult your own qualified financial advisor, tax professional, and legal counsel before acting. Investing involves risk, including possible loss of principal. <span id="discTicker"></span>
+    </div>
+  </div>
+
+<script>
+/* ============================================================
+   PROTOTYPE NOTE
+   The Finnhub key below is exposed in client-side code, which is
+   fine for this internal prototype. For the production launch the
+   key MUST move to a serverless proxy (Cloudflare/Vercel function)
+   and this prototype key should be rotated/regenerated.
+   ============================================================ */
+const FINNHUB_KEY = "d8tc1u1r01qhcnk1kklgd8tc1u1r01qhcnk1kkm0";
+const BOOKING_URL = "https://calendar.app.google/XyD2CB5vCDyGsLYBA";
+
+const $ = id => document.getElementById(id);
+const usd0 = n => isFinite(n) ? n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}) : '$0';
+const usd2 = n => isFinite(n) ? n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}) : '$0.00';
+
+let wk52High = null, wk52Low = null;
+
+// Pre-fill ticker from URL (?ticker=SPCE) for campaign deep-links
+const params = new URLSearchParams(location.search);
+if (params.get('ticker')) $('ticker').value = params.get('ticker').toUpperCase();
+$('ctaBtn').href = BOOKING_URL;
+$('discTicker').textContent = '';
+
+// Federal rate dropdown options by holding period
+const FED_RATES = {
+  short: [['37','37% (top ordinary)'],['35','35%'],['32','32%'],['24','24%']],
+  long:  [['20','20% (top LT cap gains)'],['15','15%'],['0','0%']]
+};
+function loadFedRates(){
+  const term = $('taxTerm').value;
+  const sel = $('fedRate'); sel.innerHTML = '';
+  FED_RATES[term].forEach(([v,t])=>{ const o=document.createElement('option'); o.value=v; o.textContent=t; sel.appendChild(o); });
+}
+loadFedRates();
+$('taxTerm').addEventListener('change', ()=>{ loadFedRates(); calculate(); });
+
+async function fetchPrice(){
+  const sym = $('ticker').value.trim().toUpperCase();
+  if(!sym){ setStatus('Enter a ticker symbol first.', true); return; }
+  const btn = $('fetchBtn'); btn.disabled = true; btn.textContent = 'Fetching...';
+  setStatus('Contacting market data...', false);
+  try{
+    const q = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(sym)}&token=${FINNHUB_KEY}`).then(r=>r.json());
+    if(!q || !q.c){ setStatus(`Could not find a current price for "${sym}". Check the symbol or enter the price manually.`, true); return; }
+    $('price').value = Number(q.c).toFixed(2);
+    const when = new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+    setStatus(`Fetched ${sym} at ${usd2(q.c)} (delayed, as of ~${when}). Edit the field if you have a more current price.`, false);
+    // 52-week range
+    try{
+      const m = await fetch(`https://finnhub.io/api/v1/stock/metric?symbol=${encodeURIComponent(sym)}&metric=all&token=${FINNHUB_KEY}`).then(r=>r.json());
+      const mm = m && m.metric ? m.metric : {};
+      wk52High = num(mm['52WeekHigh']);
+      wk52Low  = num(mm['52WeekLow']);
+    }catch(e){ wk52High = null; wk52Low = null; }
+    calculate();
+  }catch(e){
+    setStatus('Network error reaching market data. You can enter the price manually below.', true);
+  }finally{
+    btn.disabled = false; btn.textContent = 'Fetch current price';
+  }
+}
+function num(v){ const n = Number(v); return isFinite(n) && n>0 ? n : null; }
+function setStatus(msg, isErr){ const el=$('fetchStatus'); el.textContent=msg; el.className='fetch-status'+(isErr?' err':''); }
+
+function calculate(){
+  const price = Number($('price').value);
+  const shares = Number($('shares').value);
+  if(!(price>0) || !(shares>0)){ $('results').classList.add('hidden'); return; }
+  $('results').classList.remove('hidden');
+  const current = price * shares;
+
+  // Hero
+  $('heroValue').textContent = usd0(current);
+  $('heroLabel').textContent = `${shares.toLocaleString('en-US')} shares of ${$('ticker').value.trim().toUpperCase()} at ${usd2(price)} / share`;
+  $('discTicker').textContent = `Figures shown for ${$('ticker').value.trim().toUpperCase()}.`;
+
+  // Drawdowns 10-100%
+  const body = $('drawdownBody'); body.innerHTML='';
+  for(let d=10; d<=100; d+=10){
+    const np = price*(1-d/100);
+    const nv = np*shares;
+    const loss = current-nv;
+    const tr=document.createElement('tr');
+    tr.innerHTML = `<td>-${d}%</td><td>${usd2(np)}</td><td>${usd0(nv)}</td>`+
+      `<td class="loss">-${usd0(loss)}</td>`+
+      `<td class="bar-cell"><div class="bar" style="width:${d}%"></div></td>`;
+    body.appendChild(tr);
+  }
+
+  // Return to earth scenarios
+  const box = $('scenarioBox'); box.innerHTML='';
+  const scenarios = [];
+  if(wk52Low){ scenarios.push(['52-week low', wk52Low]); }
+  if(wk52High && wk52Low){ scenarios.push(['Approx. 52-wk average', (wk52High+wk52Low)/2, '(midpoint of 52-wk high/low)']); }
+  if(scenarios.length===0){ scenarios.push(['52-wk reference', null, 'Fetch a price to load the 52-week range, or use the custom target below.']); }
+  scenarios.forEach(([t,p,sub])=>{
+    const el=document.createElement('div'); el.className='scen-box';
+    if(p){
+      const v=p*shares; const chg=v-current; const pct=((p-price)/price*100);
+      el.innerHTML=`<div class="t">${t} (${usd2(p)})</div><div class="v">${usd0(v)}</div>`+
+        `<div class="d ${chg<0?'loss':'gain'}">${chg<0?'':'+'}${usd0(chg)} (${pct.toFixed(0)}%)</div>`+
+        (sub?`<div class="muted-note">${sub}</div>`:'');
+    } else {
+      el.innerHTML=`<div class="t">${t}</div><div class="muted-note" style="margin-top:8px">${sub}</div>`;
+    }
+    box.appendChild(el);
+  });
+
+  // Custom target
+  const tgt = Number($('target').value);
+  if(tgt>0){
+    const v=tgt*shares; const chg=v-current; const pct=((tgt-price)/price*100);
+    $('targetOut').innerHTML = `At ${usd2(tgt)} / share your position is <strong>${usd0(v)}</strong> `+
+      `(<span style="color:${chg<0?'var(--loss)':'var(--gain)'}">${chg<0?'':'+'}${usd0(chg)}, ${pct.toFixed(0)}%</span>).`;
+  } else { $('targetOut').textContent=''; }
+
+  // Tax
+  calcTax(current, price, shares);
+}
+
+function calcTax(current, price, shares){
+  const basis = Number($('basis').value);
+  const out = $('taxOut');
+  if(!(basis>0)){
+    out.innerHTML = `<div class="box" style="grid-column:1/-1"><div class="t">Add a cost basis</div><div class="muted-note" style="margin-top:6px">Enter your cost basis per share above to estimate the tax on selling at the current price.</div></div>`;
+    return;
+  }
+  const gain = (price - basis) * shares;
+  const fed = Number($('fedRate').value)||0;
+  const st = Number($('stateRate').value)||0;
+  const niit = Number($('niit').value)||0;
+  const rate = (fed + st + niit)/100;
+  const tax = gain>0 ? gain*rate : 0;
+  const net = current - tax;
+  out.innerHTML =
+    `<div class="box"><div class="t">Est. taxable gain</div><div class="v">${usd0(gain)}</div></div>`+
+    `<div class="box"><div class="t">Blended rate</div><div class="v">${(rate*100).toFixed(1)}%</div></div>`+
+    `<div class="box"><div class="t">Est. tax owed</div><div class="v" style="color:var(--loss)">${usd0(tax)}</div></div>`+
+    `<div class="box"><div class="t">Est. net proceeds</div><div class="v">${usd0(net)}</div></div>`;
+}
+
+// Listeners
+$('fetchBtn').addEventListener('click', fetchPrice);
+['price','shares','basis','target','fedRate','stateRate','niit'].forEach(id=>{
+  $(id).addEventListener('input', calculate);
+});
+$('niit').addEventListener('change', calculate);
+</script>
+</body>
+</html>
